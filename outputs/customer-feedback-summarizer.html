@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Feedback Summarizer</title>
+  <style>
+    :root {
+      --bg: #f7f7f4;
+      --ink: #1d2528;
+      --muted: #607074;
+      --line: #d7ddd8;
+      --panel: #ffffff;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --amber: #b45309;
+      --red: #b42318;
+      --green: #177245;
+      --blue: #235789;
+      --shadow: 0 14px 30px rgba(31, 41, 55, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status {
+      min-width: 210px;
+      background: #e7f5f2;
+      border: 1px solid #b9dfd8;
+      color: var(--accent-dark);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 16px 0 8px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--ink);
+      background: #fcfcfb;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      border: 1px dashed #a9b7b2;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfbf9;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+      background: #eef1ed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    button:hover {
+      border-color: #aeb9b5;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: #fbfbf9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 78px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .summary {
+      background: #f9faf8;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .dashboard-band {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfbf9;
+    }
+
+    .rank-number {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #e7f5f2;
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .connector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .connector {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfbf9;
+      min-height: 90px;
+    }
+
+    .connector strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .connector span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      background: #f4f6f3;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .high {
+      color: #ffffff;
+      background: var(--red);
+    }
+
+    .medium {
+      color: #ffffff;
+      background: var(--amber);
+    }
+
+    .low {
+      color: #ffffff;
+      background: var(--green);
+    }
+
+    .type {
+      color: #ffffff;
+      background: var(--blue);
+    }
+
+    .empty {
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      background: #fbfbf9;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow: auto;
+      background: #202728;
+      color: #edf5f2;
+      border-radius: 8px;
+      padding: 14px;
+      max-height: 360px;
+      font-size: 13px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      header,
+      .grid,
+      .split {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
+      .dashboard-band {
+        grid-template-columns: 1fr;
+      }
+
+      .status {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>Customer Feedback Summarizer</h1>
+        <p class="subtitle">Free MVP for PM triage: upload ticket history, paste new feedback, find themes, match duplicates, and rank urgency locally in the browser.</p>
+      </div>
+      <div class="status">No API. Local only.</div>
+    </header>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="section-title">
+          <h2>Inputs</h2>
+          <span class="small">CSV + pasted text</span>
+        </div>
+
+        <label for="csvFile">Ticket history CSV</label>
+        <input id="csvFile" type="file" accept=".csv,text/csv">
+        <p class="small">Recommended columns: date, customer, segment, source, feedback_text, ticket_id, status, priority, revenue_impact.</p>
+
+        <label for="feedback">New feedback</label>
+        <textarea id="feedback" placeholder="Paste customer calls, support notes, app reviews, or survey responses here. Use one feedback item per line for best results."></textarea>
+
+        <div class="actions">
+          <button class="primary" id="analyzeBtn">Analyze</button>
+          <button id="sampleBtn">Load Sample</button>
+          <button id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="metrics" id="metrics"></div>
+        <div class="panel">
+          <div class="section-title">
+            <h2>PM Summary</h2>
+            <button id="copyBtn">Copy Markdown</button>
+          </div>
+          <div id="summary" class="empty">Add ticket history and feedback, then run analysis.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="split" style="margin-top:18px;">
+      <div class="panel">
+        <h2>Top Themes</h2>
+        <div id="themes" class="empty">No themes yet.</div>
+      </div>
+      <div class="panel">
+        <h2>Suggested Tickets</h2>
+        <div id="tickets" class="empty">No suggested tickets yet.</div>
+      </div>
+    </section>
+
+    <section class="dashboard-band">
+      <div class="panel">
+        <div class="section-title">
+          <h2>Decision Dashboard</h2>
+          <span class="small">What should PM do next?</span>
+        </div>
+        <div id="decisionDashboard" class="empty">Run analysis to see ranked actions, confidence, and evidence.</div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <h2>Connector Roadmap</h2>
+          <span class="small">Import sources</span>
+        </div>
+        <div class="connector-grid">
+          <div class="connector"><strong>CSV / Paste</strong><span>Live now. Best for free MVP and privacy.</span></div>
+          <div class="connector"><strong>Jira / Linear</strong><span>Next. Import issues, link suggested work.</span></div>
+          <div class="connector"><strong>Slack</strong><span>Later. Pull selected channels and threads.</span></div>
+          <div class="connector"><strong>Gmail</strong><span>Later. Read labeled customer emails only.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px;">
+      <h2>Matched Feedback</h2>
+      <div id="matches" class="empty">No matches yet.</div>
+    </section>
+
+    <section class="panel" style="margin-top:18px;">
+      <h2>Markdown Export</h2>
+      <pre id="markdown">Run analysis to generate an export.</pre>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      history: [],
+      analysis: null
+    };
+
+    const stopWords = new Set([
+      "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "for",
+      "from", "has", "have", "i", "in", "is", "it", "of", "on", "or", "our",
+      "that", "the", "their", "this", "to", "too", "us", "we", "with", "you"
+    ]);
+
+    const typeRules = [
+      { type: "bug", words: ["error", "fails", "failed", "broken", "bug", "crash", "incorrect", "not working", "doesn't work"] },
+      { type: "performance", words: ["slow", "timeout", "takes forever", "latency", "delay", "loading", "performance"] },
+      { type: "feature request", words: ["need", "want", "request", "add", "ability", "can we", "missing", "would like"] },
+      { type: "UX issue", words: ["confusing", "hard to use", "unclear", "difficult", "cannot find", "too many clicks"] },
+      { type: "pricing", words: ["expensive", "price", "pricing", "plan", "billing", "cost"] },
+      { type: "support", words: ["support", "help", "documentation", "docs", "training", "agent"] }
+    ];
+
+    const themeRules = [
+      { theme: "Reporting and exports", words: ["export", "csv", "report", "dashboard report", "download", "scheduled export"] },
+      { theme: "Dashboard and analytics", words: ["dashboard", "analytics", "chart", "metric", "graph", "insight"] },
+      { theme: "Integrations", words: ["integration", "api", "slack", "salesforce", "hubspot", "jira", "linear", "zapier"] },
+      { theme: "Permissions and admin", words: ["permission", "role", "admin", "access", "sso", "team"] },
+      { theme: "Onboarding and usability", words: ["onboarding", "confusing", "tutorial", "setup", "hard to use", "unclear"] },
+      { theme: "Billing and pricing", words: ["billing", "invoice", "pricing", "price", "plan", "cost"] },
+      { theme: "Reliability and performance", words: ["slow", "timeout", "crash", "loading", "reliable", "fails"] },
+      { theme: "Search and filtering", words: ["search", "filter", "sort", "find", "query"] },
+      { theme: "Notifications", words: ["notification", "alert", "email", "reminder", "digest"] }
+    ];
+
+    function normalize(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function tokens(text) {
+      return normalize(text)
+        .split(" ")
+        .filter(word => word.length > 2 && !stopWords.has(word));
+    }
+
+    function containsAny(text, words) {
+      const normalized = normalize(text);
+      return words.some(word => normalized.includes(normalize(word)));
+    }
+
+    function classifyType(text) {
+      const match = typeRules.find(rule => containsAny(text, rule.words));
+      return match ? match.type : "general feedback";
+    }
+
+    function classifyTheme(text) {
+      const match = themeRules.find(rule => containsAny(text, rule.words));
+      return match ? match.theme : "Other";
+    }
+
+    function severity(text, type) {
+      const highWords = ["blocked", "blocker", "cannot", "can't", "fails", "crash", "urgent", "churn", "security"];
+      const mediumWords = ["slow", "hard", "missing", "confusing", "delay", "timeout"];
+      if (containsAny(text, highWords) || type === "bug") return "high";
+      if (containsAny(text, mediumWords) || type === "performance") return "medium";
+      return "low";
+    }
+
+    function parseCsv(csvText) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let insideQuote = false;
+
+      for (let i = 0; i < csvText.length; i += 1) {
+        const char = csvText[i];
+        const next = csvText[i + 1];
+        if (char === '"' && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          insideQuote = !insideQuote;
+        } else if (char === "," && !insideQuote) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuote) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          if (row.some(value => value.trim())) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some(value => value.trim())) rows.push(row);
+      if (!rows.length) return [];
+
+      const headers = rows[0].map(header => normalize(header).replace(/\s/g, "_"));
+      return rows.slice(1).map(values => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = values[index] || "";
+        });
+        return item;
+      });
+    }
+
+    function feedbackText(record) {
+      return record.feedback_text || record.feedback || record.description || record.body || record.text || record.summary || "";
+    }
+
+    function similarity(left, right) {
+      const a = new Set(tokens(left));
+      const b = new Set(tokens(right));
+      if (!a.size || !b.size) return 0;
+      const overlap = [...a].filter(word => b.has(word)).length;
+      const union = new Set([...a, ...b]).size;
+      return overlap / union;
+    }
+
+    function bestHistoryMatch(text) {
+      let best = null;
+      state.history.forEach(ticket => {
+        const ticketText = feedbackText(ticket);
+        const score = similarity(text, ticketText);
+        if (!best || score > best.score) {
+          best = { ticket, score };
+        }
+      });
+      return best && best.score >= 0.22 ? best : null;
+    }
+
+    function splitFeedback(text) {
+      return String(text || "")
+        .split(/\n+/)
+        .map(item => item.trim())
+        .filter(item => item.length > 8);
+    }
+
+    function priorityFromScore(score) {
+      if (score >= 80) return "High";
+      if (score >= 50) return "Medium";
+      return "Low";
+    }
+
+    function confidenceForTheme(theme) {
+      let confidence = 35;
+      confidence += Math.min(theme.items.length * 12, 30);
+      confidence += Math.min(theme.historyMatches * 12, 24);
+      confidence += theme.enterpriseMentions ? 8 : 0;
+      return Math.min(97, confidence);
+    }
+
+    function recommendationForTheme(theme) {
+      const dominantType = Object.entries(theme.typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "feedback";
+      if (theme.priority === "High") {
+        return `Open a PM review and link existing tickets. Dominant signal: ${dominantType}.`;
+      }
+      if (theme.priority === "Medium") {
+        return `Collect more evidence and prepare a candidate ticket. Dominant signal: ${dominantType}.`;
+      }
+      return `Monitor for repeats before prioritizing. Dominant signal: ${dominantType}.`;
+    }
+
+    function analyze() {
+      const items = splitFeedback(document.getElementById("feedback").value);
+      const feedback = items.map((text, index) => {
+        const type = classifyType(text);
+        const theme = classifyTheme(text);
+        const level = severity(text, type);
+        const match = bestHistoryMatch(text);
+        return {
+          id: `FB-${String(index + 1).padStart(3, "0")}`,
+          text,
+          type,
+          theme,
+          severity: level,
+          match,
+          enterprise: /enterprise|strategic|vip|large customer/i.test(text)
+        };
+      });
+
+      const themeMap = new Map();
+      feedback.forEach(item => {
+        if (!themeMap.has(item.theme)) {
+          themeMap.set(item.theme, {
+            theme: item.theme,
+            items: [],
+            typeCounts: {},
+            score: 0
+          });
+        }
+        const group = themeMap.get(item.theme);
+        group.items.push(item);
+        group.typeCounts[item.type] = (group.typeCounts[item.type] || 0) + 1;
+      });
+
+      const themes = [...themeMap.values()].map(group => {
+        const highSeverity = group.items.filter(item => item.severity === "high").length;
+        const enterpriseMentions = group.items.filter(item => item.enterprise).length;
+        const historyMatches = group.items.filter(item => item.match).length;
+        const activeMatches = group.items.filter(item => {
+          const status = normalize(item.match?.ticket?.status || "");
+          return status.includes("open") || status.includes("progress") || status.includes("new");
+        }).length;
+        const featureRequests = group.typeCounts["feature request"] || 0;
+        const rawScore = group.items.length * 12
+          + enterpriseMentions * 10
+          + highSeverity * 15
+          + historyMatches * 8
+          + activeMatches * 6
+          + featureRequests * 4;
+        return {
+          ...group,
+          score: Math.min(100, rawScore),
+          priority: priorityFromScore(Math.min(100, rawScore)),
+          enterpriseMentions,
+          historyMatches,
+          confidence: 0,
+          recommendation: ""
+        };
+      }).map(theme => ({
+        ...theme,
+        confidence: confidenceForTheme(theme),
+        recommendation: recommendationForTheme(theme)
+      })).sort((a, b) => b.score - a.score);
+
+      state.analysis = { feedback, themes };
+      render();
+    }
+
+    function makeMarkdown() {
+      if (!state.analysis) return "Run analysis to generate an export.";
+      const { feedback, themes } = state.analysis;
+      const topTheme = themes[0];
+      const lines = [
+        "# Customer Feedback Summary",
+        "",
+        `Feedback analyzed: ${feedback.length}`,
+        `Historical tickets loaded: ${state.history.length}`,
+        `Top theme: ${topTheme ? `${topTheme.theme} (${topTheme.priority})` : "None"}`,
+        "",
+        "## Executive Summary",
+        topTheme
+          ? `The strongest signal is ${topTheme.theme}, with ${topTheme.items.length} mention(s), ${topTheme.historyMatches} historical match(es), and a ${topTheme.priority.toLowerCase()} priority score.`
+          : "No meaningful feedback was found.",
+        "",
+        "## Top Themes"
+      ];
+
+      themes.forEach(theme => {
+        lines.push(`- ${theme.theme}: ${theme.priority} priority, score ${theme.score}, ${theme.items.length} mention(s), ${theme.historyMatches} historical match(es)`);
+      });
+
+      lines.push("", "## Suggested Tickets");
+      themes.filter(theme => theme.priority !== "Low").forEach(theme => {
+        const typeLabel = Object.entries(theme.typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "feedback";
+        lines.push(`- [${theme.priority}] ${theme.theme}: investigate ${typeLabel} signal from ${theme.items.length} customer mention(s).`);
+      });
+
+      lines.push("", "## Matched Feedback");
+      feedback.forEach(item => {
+        const match = item.match;
+        const ticketId = match?.ticket?.ticket_id || match?.ticket?.id || "No ticket";
+        const pct = match ? `${Math.round(match.score * 100)}%` : "0%";
+        lines.push(`- ${item.id}: ${item.theme} / ${item.type} / ${item.severity}. Match: ${ticketId} (${pct}).`);
+      });
+
+      return lines.join("\n");
+    }
+
+    function renderMetrics() {
+      const metrics = document.getElementById("metrics");
+      const feedback = state.analysis?.feedback || [];
+      const themes = state.analysis?.themes || [];
+      const high = themes.filter(theme => theme.priority === "High").length;
+      const matches = feedback.filter(item => item.match).length;
+      metrics.innerHTML = [
+        ["Feedback", feedback.length],
+        ["History", state.history.length],
+        ["Themes", themes.length],
+        ["Matches", matches],
+        ["High Priority", high]
+      ].slice(0, 4).map(([label, value]) => `
+        <div class="metric">
+          <strong>${value}</strong>
+          <span>${label}</span>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      renderMetrics();
+      const markdown = makeMarkdown();
+      document.getElementById("markdown").textContent = markdown;
+
+      if (!state.analysis) return;
+      const { feedback, themes } = state.analysis;
+      const topTheme = themes[0];
+      document.getElementById("summary").className = "summary";
+      document.getElementById("summary").innerHTML = topTheme
+        ? `<strong>${topTheme.theme}</strong> is the top signal. It has ${topTheme.items.length} mention(s), ${topTheme.historyMatches} related historical ticket(s), and a ${topTheme.priority.toLowerCase()} urgency rating.`
+        : "No feedback items were found.";
+
+      document.getElementById("decisionDashboard").className = "";
+      document.getElementById("decisionDashboard").innerHTML = themes.length ? `
+        <div class="rank-list">
+          ${themes.slice(0, 5).map((theme, index) => `
+            <div class="rank-item">
+              <div class="rank-number">${index + 1}</div>
+              <div>
+                <strong>${escapeHtml(theme.theme)}</strong>
+                <div class="small">${escapeHtml(theme.recommendation)}</div>
+                <div class="small">Evidence: ${theme.items.length} mention(s), ${theme.historyMatches} match(es), ${theme.enterpriseMentions} enterprise mention(s)</div>
+              </div>
+              <div>
+                <span class="badge ${theme.priority.toLowerCase()}">${theme.priority}</span>
+                <div class="small">${theme.confidence}% confidence</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<div class="empty">No ranked actions yet.</div>`;
+
+      document.getElementById("themes").className = "";
+      document.getElementById("themes").innerHTML = themes.length ? `
+        <table>
+          <thead><tr><th>Theme</th><th>Priority</th><th>Score</th><th>Mentions</th><th>History</th></tr></thead>
+          <tbody>
+            ${themes.map(theme => `
+              <tr>
+                <td><strong>${escapeHtml(theme.theme)}</strong><br><span class="small">${Object.entries(theme.typeCounts).map(([type, count]) => `${type}: ${count}`).join(", ")}</span></td>
+                <td><span class="badge ${theme.priority.toLowerCase()}">${theme.priority}</span></td>
+                <td>${theme.score}<br><span class="small">${theme.confidence}% confidence</span></td>
+                <td>${theme.items.length}</td>
+                <td>${theme.historyMatches}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `<div class="empty">No themes yet.</div>`;
+
+      const suggested = themes.filter(theme => theme.priority !== "Low");
+      document.getElementById("tickets").className = "";
+      document.getElementById("tickets").innerHTML = suggested.length ? `
+        <table>
+          <thead><tr><th>Suggested Ticket</th><th>Priority</th></tr></thead>
+          <tbody>
+            ${suggested.map(theme => `
+              <tr>
+                <td><strong>${escapeHtml(theme.theme)}</strong><br><span class="small">Investigate ${escapeHtml(Object.keys(theme.typeCounts)[0] || "feedback")} signal from ${theme.items.length} mention(s).</span></td>
+                <td><span class="badge ${theme.priority.toLowerCase()}">${theme.priority}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `<div class="empty">No suggested tickets yet.</div>`;
+
+      document.getElementById("matches").className = "";
+      document.getElementById("matches").innerHTML = feedback.length ? `
+        <table>
+          <thead><tr><th>Feedback</th><th>Type</th><th>Theme</th><th>Match</th></tr></thead>
+          <tbody>
+            ${feedback.map(item => {
+              const match = item.match;
+              const ticketId = match?.ticket?.ticket_id || match?.ticket?.id || "No related ticket";
+              const pct = match ? `${Math.round(match.score * 100)}% similar` : "";
+              return `
+                <tr>
+                  <td><strong>${item.id}</strong><br>${escapeHtml(item.text)}</td>
+                  <td><span class="badge type">${escapeHtml(item.type)}</span><br><span class="small">${item.severity} severity</span></td>
+                  <td>${escapeHtml(item.theme)}</td>
+                  <td><strong>${escapeHtml(ticketId)}</strong><br><span class="small">${escapeHtml(pct)}</span></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : `<div class="empty">No matches yet.</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function loadSample() {
+      const csv = `date,customer,segment,source,feedback_text,ticket_id,status,priority,revenue_impact
+2026-06-18,Acme,Enterprise,Support,"Export fails for large reports and times out",BUG-124,Open,High,High
+2026-06-20,Northstar,Enterprise,Call,"Dashboard permissions are confusing for admins",UX-52,In Progress,Medium,Medium
+2026-06-22,BetaCo,SMB,Survey,"Need scheduled CSV exports every Monday",FEAT-88,Backlog,Medium,Low
+2026-06-24,Vertex,Mid Market,Support,"Search filters do not find older tickets",BUG-130,Open,Medium,Medium`;
+      state.history = parseCsv(csv);
+      document.getElementById("feedback").value = [
+        "Enterprise customer says export fails when reports are large and this is blocking their weekly review.",
+        "Customer wants scheduled exports to send CSV reports every Monday morning.",
+        "Admin user says dashboard permissions are confusing and too many clicks.",
+        "Support heard that search filter is not finding older tickets.",
+        "Prospect said pricing is expensive for the current plan."
+      ].join("\n");
+      analyze();
+    }
+
+    document.getElementById("csvFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.history = parseCsv(reader.result);
+        renderMetrics();
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", analyze);
+    document.getElementById("sampleBtn").addEventListener("click", loadSample);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.history = [];
+      state.analysis = null;
+      document.getElementById("feedback").value = "";
+      document.getElementById("csvFile").value = "";
+      document.getElementById("summary").className = "empty";
+      document.getElementById("summary").textContent = "Add ticket history and feedback, then run analysis.";
+      document.getElementById("themes").className = "empty";
+      document.getElementById("themes").textContent = "No themes yet.";
+      document.getElementById("tickets").className = "empty";
+      document.getElementById("tickets").textContent = "No suggested tickets yet.";
+      document.getElementById("decisionDashboard").className = "empty";
+      document.getElementById("decisionDashboard").textContent = "Run analysis to see ranked actions, confidence, and evidence.";
+      document.getElementById("matches").className = "empty";
+      document.getElementById("matches").textContent = "No matches yet.";
+      document.getElementById("markdown").textContent = "Run analysis to generate an export.";
+      renderMetrics();
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(makeMarkdown());
+    });
+
+    renderMetrics();
+  </script>
+</body>
+</html>

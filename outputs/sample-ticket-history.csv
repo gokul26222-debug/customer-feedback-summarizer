@@ -1,0 +1,6 @@
+date,customer,segment,source,feedback_text,ticket_id,status,priority,revenue_impact
+2026-06-18,Acme,Enterprise,Support,"Export fails for large reports and times out",BUG-124,Open,High,High
+2026-06-20,Northstar,Enterprise,Call,"Dashboard permissions are confusing for admins",UX-52,In Progress,Medium,Medium
+2026-06-22,BetaCo,SMB,Survey,"Need scheduled CSV exports every Monday",FEAT-88,Backlog,Medium,Low
+2026-06-24,Vertex,Mid Market,Support,"Search filters do not find older tickets",BUG-130,Open,Medium,Medium
+2026-06-25,Orbit,SMB,Review,"Pricing feels expensive for small teams",PRICE-17,New,Low,Low
