@@ -170,7 +170,7 @@
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -595,7 +595,7 @@
     function splitFeedback(text) {
       return String(text || "")
         .split(/\n+/)
-        .map(item => item.trim())
+        .map(item => item.replace(/^[-*•\d.)\s]+/, "").trim())
         .filter(item => item.length > 8);
     }
 
@@ -743,7 +743,7 @@
         ["Themes", themes.length],
         ["Matches", matches],
         ["High Priority", high]
-      ].slice(0, 4).map(([label, value]) => `
+      ].map(([label, value]) => `
         <div class="metric">
           <strong>${value}</strong>
           <span>${label}</span>
@@ -899,7 +899,13 @@
       renderMetrics();
     });
     document.getElementById("copyBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(makeMarkdown());
+      const markdown = makeMarkdown();
+      try {
+        await navigator.clipboard.writeText(markdown);
+      } catch (error) {
+        document.getElementById("markdown").textContent = markdown;
+        window.prompt("Copy this Markdown summary", markdown);
+      }
     });
 
     renderMetrics();

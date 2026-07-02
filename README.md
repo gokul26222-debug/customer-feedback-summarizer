@@ -12,6 +12,12 @@ outputs/customer-feedback-summarizer.html
 
 No server, API key, or database is required.
 
+## Run Tests
+
+```powershell
+node tests/app.test.js
+```
+
 ## What It Does
 
 - Upload ticket history as CSV
@@ -43,4 +49,3 @@ feedback_text
 ## Connector Plan
 
 The MVP starts with CSV and pasted text. Future versions can add read-only connectors for Jira, Linear, Slack, Gmail, Zendesk, and Intercom, then add write-back actions after users trust the analysis.
-
